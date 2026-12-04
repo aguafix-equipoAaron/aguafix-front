@@ -1,0 +1,111 @@
+.new-report-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.new-report-card,
+.new-report-aside {
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.new-report-card .field textarea {
+  min-height: 118px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.new-report-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.file-input-box {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1.5px dashed #8eb8b1;
+  border-radius: 12px;
+  background: #f6fbfa;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.file-input-box:hover {
+  border-color: var(--accent);
+  background: #eef8f5;
+}
+
+.file-input-box input[type='file'] {
+  width: 100%;
+  min-height: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.file-input-box input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file-input-box input[type='file']:enabled::file-selector-button:hover {
+  border-color: #72a8a0;
+  background: #f1f9f7;
+}
+
+.new-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.new-report-aside h2 {
+  font-size: 1.18rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+
+.new-report-tips {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0 0 0 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .new-report-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .new-report-row {
+    grid-template-columns: 1fr;
+  }
+
+  .new-report-actions .button {
+    width: 100%;
+  }
+}
