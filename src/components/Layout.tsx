@@ -24,6 +24,7 @@ export function Layout() {
             {user ? (
               <>
                 <NavLink className="nav-link" to="/reportes" end>Reportes</NavLink>
+                <NavLink className="nav-link" to="/usuarios">Usuarios</NavLink>
                 <NavLink className="nav-link nav-new" to="/reportes/nuevo">
                   <Plus aria-hidden="true" size={16} /> Nuevo reporte
                 </NavLink>

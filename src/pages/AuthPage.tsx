@@ -13,8 +13,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const navigationState = location.state as AuthNavigationState | null
-  const destination = navigationState?.from === '/reportes/nuevo'
-    ? '/reportes/nuevo'
+  const from = navigationState?.from
+  const destination = from === '/reportes/nuevo' || from === '/usuarios'
+    ? from
     : '/reportes'
   const registeredEmail = navigationState?.registeredEmail
   const [error, setError] = useState('')
@@ -64,17 +65,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       <aside className="auth-intro">
         <div className="auth-intro-content">
           <span className="auth-mark"><Droplets aria-hidden="true" size={30} /></span>
-          <p className="auth-intro-title">Cuidemos el agua en nuestra comunidad.</p>
-          <p>Consulta y reporta fugas de agua en la vía pública.</p>
+          <p className="auth-intro-title">Reportes de fugas de agua</p>
+          <p>Consulta las fugas en la vía pública y da seguimiento a sus reparaciones.</p>
         </div>
       </aside>
 
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-card-inner">
           <h1 id="auth-title">{title}</h1>
-          <p className="auth-description">
-            {registering ? 'Regístrate para acceder a AguaFix.' : 'Ingresa con tu cuenta de AguaFix.'}
-          </p>
           {!registering && registeredEmail && (
             <p className="form-feedback form-success" role="status">
               Tu cuenta fue creada. Ya puedes iniciar sesión.
