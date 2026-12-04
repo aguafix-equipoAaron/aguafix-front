@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { Layout } from './components/Layout'
+import { AuthPage } from './pages/AuthPage'
 import { NewReportPage } from './pages/NewReportPage'
 import { SessionProvider } from './SessionProvider'
 import { useSession } from './session'
@@ -22,8 +23,8 @@ function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<StartPage />} />
-            <Route path="login" element={<h1 className="page-width page-section">Iniciar sesión</h1>} />
-            <Route path="registro" element={<h1 className="page-width page-section">Crear cuenta</h1>} />
+            <Route path="login" element={<AuthPage key="login" mode="login" />} />
+            <Route path="registro" element={<AuthPage key="registro" mode="register" />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="reportes" element={<h1 className="page-width page-section">Reportes de fugas</h1>} />
               <Route path="reportes/nuevo" element={<NewReportPage />} />
