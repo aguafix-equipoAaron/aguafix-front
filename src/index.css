@@ -154,11 +154,18 @@ main:focus { outline: none; }
     width: 100%;
     margin: 0;
   }
-  .header-account { margin-left: auto; padding-left: 0; border-left: 0; gap: 8px; }
-  .greeting { max-width: 12ch; }
+  .header-account {
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+    padding-left: 0;
+    border-left: 0;
+    gap: 8px;
+  }
+  .greeting { min-width: 0; }
+  .logout { flex: none; }
 }
 
 @media (max-width: 360px) {
-  .header-account .greeting { display: none; }
   .nav-link { padding-inline: 7px; }
 }

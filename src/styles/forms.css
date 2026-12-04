@@ -63,11 +63,11 @@
 }
 .auth-card-inner { width: min(100%, 390px); margin-inline: auto; }
 .auth-card h1 {
+  margin-bottom: 26px;
   font-size: clamp(2rem, 3.7vw, 3rem);
   letter-spacing: -.055em;
   line-height: 1.08;
 }
-.auth-description { margin-block: 9px 26px; color: var(--muted); line-height: 1.5; }
 .form { display: grid; gap: 17px; }
 .field { display: grid; gap: 7px; font-weight: 650; }
 .field small { color: var(--muted); font-weight: 400; }
