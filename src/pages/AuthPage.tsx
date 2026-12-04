@@ -13,8 +13,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const navigationState = location.state as AuthNavigationState | null
-  const destination = navigationState?.from === '/reportes/nuevo'
-    ? '/reportes/nuevo'
+  const from = navigationState?.from
+  const destination = from === '/reportes/nuevo' || from === '/usuarios'
+    ? from
     : '/reportes'
   const registeredEmail = navigationState?.registeredEmail
   const [error, setError] = useState('')

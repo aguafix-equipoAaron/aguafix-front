@@ -71,6 +71,11 @@ function postJson<T>(path: string, data: LoginInput | RegisterInput) {
 
 export const register = (data: RegisterInput) => postJson<User>('/auth/register', data)
 export const login = (data: LoginInput) => postJson<User>('/auth/login', data)
+export async function getUsers(signal?: AbortSignal) {
+  const users = await request<User[]>('/users', { signal })
+  if (!Array.isArray(users)) throw new Error('La API devolvió una lista de usuarios inválida.')
+  return users
+}
 export async function getReports(signal?: AbortSignal) {
   const reports = await request<Report[]>('/reports', { signal })
   if (!Array.isArray(reports)) throw new Error('La API devolvió una lista de reportes inválida.')

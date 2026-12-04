@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { AuthPage } from './pages/AuthPage'
 import { NewReportPage } from './pages/NewReportPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { UsersPage } from './pages/UsersPage'
 import { SessionProvider } from './SessionProvider'
 import { useSession } from './session'
 
@@ -28,6 +29,7 @@ function App() {
             <Route path="registro" element={<AuthPage key="registro" mode="register" />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="reportes" element={<ReportsPage />} />
+              <Route path="usuarios" element={<UsersPage />} />
               <Route path="reportes/nuevo" element={<NewReportPage />} />
             </Route>
             <Route path="*" element={<StartPage />} />
