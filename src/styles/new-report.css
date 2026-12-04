@@ -94,6 +94,40 @@
   color: var(--ink);
 }
 
+.report-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.report-alert:focus {
+  outline: 2px solid #b5453a;
+  outline-offset: 2px;
+}
+
+.report-alert > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.report-alert-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.form-error-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.form-success a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 .new-report-actions {
   display: flex;
   flex-wrap: wrap;

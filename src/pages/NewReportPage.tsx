@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera, CheckCircle2, MapPin, Phone, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, Camera, CheckCircle2, CircleAlert, MapPin, Phone, Send, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { createReport, type Severity } from '../api'
@@ -25,11 +25,31 @@ function formatFileSize(bytes: number) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
+function parseApiErrors(cause: unknown): string[] {
+  const raw = cause instanceof Error && cause.message.trim()
+    ? cause.message.trim()
+    : 'No se pudo registrar el reporte. Intenta de nuevo.'
+
+  if (raw === 'File too large') {
+    return ['File too large: la fotografía supera el límite máximo de 5 MB.']
+  }
+
+  const parts = raw
+    .split(' · ')
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+  return parts.length > 0 ? parts : [raw]
+}
+
 export function NewReportPage() {
   const navigate = useNavigate()
+  const mountedRef = useRef(true)
+  const submittingLockRef = useRef(false)
   const redirectTimerRef = useRef<number | null>(null)
   const previewUrlRef = useRef<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const errorBoxRef = useRef<HTMLDivElement | null>(null)
 
   const [address, setAddress] = useState('')
   const [description, setDescription] = useState('')
@@ -39,7 +59,7 @@ export function NewReportPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<string[]>([])
   const [created, setCreated] = useState(false)
 
   function replacePreviewUrl(nextUrl: string | null) {
@@ -51,7 +71,9 @@ export function NewReportPage() {
   }
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       if (redirectTimerRef.current !== null) {
         window.clearTimeout(redirectTimerRef.current)
       }
@@ -61,9 +83,16 @@ export function NewReportPage() {
     }
   }, [])
 
+  function showErrors(nextErrors: string[]) {
+    setErrors(nextErrors)
+    window.requestAnimationFrame(() => {
+      errorBoxRef.current?.focus()
+    })
+  }
+
   function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null
-    setError('')
+    setErrors([])
 
     if (!selected) {
       setPhoto(null)
@@ -104,19 +133,19 @@ export function NewReportPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting || created || photoError) return
+    if (submittingLockRef.current || submitting || created || photoError) return
 
     const trimmedAddress = address.trim()
     const trimmedDescription = description.trim()
     const trimmedPhone = reporterPhone.trim()
 
     if (!trimmedAddress || !trimmedDescription || !trimmedPhone) {
-      setError('Completa la dirección, la descripción y el teléfono de contacto.')
+      showErrors(['Completa la dirección, la descripción y el teléfono de contacto.'])
       return
     }
 
     if (!photo) {
-      setError('Selecciona una fotografía válida de la fuga antes de enviar el reporte.')
+      showErrors(['Selecciona una fotografía válida de la fuga antes de enviar el reporte.'])
       return
     }
 
@@ -127,18 +156,24 @@ export function NewReportPage() {
     formData.set('reporterPhone', trimmedPhone)
     formData.set('photo', photo)
 
-    setError('')
+    submittingLockRef.current = true
+    setErrors([])
     setSubmitting(true)
     try {
       await createReport(formData)
+      if (!mountedRef.current) return
       setCreated(true)
       redirectTimerRef.current = window.setTimeout(() => {
         void navigate('/reportes')
       }, 1200)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo registrar el reporte.')
+      submittingLockRef.current = false
+      if (!mountedRef.current) return
+      showErrors(parseApiErrors(cause))
     } finally {
-      setSubmitting(false)
+      if (mountedRef.current) {
+        setSubmitting(false)
+      }
     }
   }
 
@@ -157,21 +192,26 @@ export function NewReportPage() {
       <div className="new-report-layout">
         <div className="new-report-card">
           {created && (
-            <p className="form-feedback form-success" role="status">
-              <CheckCircle2 aria-hidden="true" size={17} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-              Reporte creado correctamente. Redirigiendo a la lista de reportes…{' '}
-              <Link to="/reportes">Ver lista ahora</Link>
-            </p>
+            <div className="form-feedback form-success report-alert" role="status">
+              <CheckCircle2 aria-hidden="true" size={18} />
+              <div className="report-alert-content">
+                Reporte creado correctamente. Redirigiendo a la lista de reportes…{' '}
+                <Link to="/reportes">Ver lista ahora</Link>
+              </div>
+            </div>
           )}
 
-          <form className="form" onSubmit={handleSubmit} aria-busy={submitting}>
+          <form className="form" onSubmit={handleSubmit} aria-busy={submitting} noValidate>
             <label className="field">
               Dirección
               <input
                 name="address"
                 placeholder="Ej. Av. Universidad 410, esquina con Juárez"
                 value={address}
-                onChange={(event) => setAddress(event.target.value)}
+                onChange={(event) => {
+                  setAddress(event.target.value)
+                  if (errors.length) setErrors([])
+                }}
                 required
                 disabled={submitting || created}
               />
@@ -183,7 +223,10 @@ export function NewReportPage() {
                 name="description"
                 placeholder="Describe dónde brota el agua, referencias cercanas y magnitud observada."
                 value={description}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={(event) => {
+                  setDescription(event.target.value)
+                  if (errors.length) setErrors([])
+                }}
                 required
                 disabled={submitting || created}
               />
@@ -195,7 +238,10 @@ export function NewReportPage() {
                 <select
                   name="severity"
                   value={severity}
-                  onChange={(event) => setSeverity(event.target.value as Severity)}
+                  onChange={(event) => {
+                    setSeverity(event.target.value as Severity)
+                    if (errors.length) setErrors([])
+                  }}
                   disabled={submitting || created}
                 >
                   {severityOptions.map((option) => (
@@ -214,7 +260,10 @@ export function NewReportPage() {
                   autoComplete="tel"
                   placeholder="Ej. 477 123 4567"
                   value={reporterPhone}
-                  onChange={(event) => setReporterPhone(event.target.value)}
+                  onChange={(event) => {
+                    setReporterPhone(event.target.value)
+                    if (errors.length) setErrors([])
+                  }}
                   required
                   disabled={submitting || created}
                 />
@@ -255,16 +304,33 @@ export function NewReportPage() {
                 )}
               </div>
               {photoError && (
-                <p className="form-feedback form-error" role="alert">
-                  {photoError}
-                </p>
+                <div className="form-feedback form-error report-alert" role="alert">
+                  <CircleAlert aria-hidden="true" size={18} />
+                  <span className="report-alert-content">{photoError}</span>
+                </div>
               )}
             </div>
 
-            {error && (
-              <p className="form-feedback form-error" role="alert">
-                {error}
-              </p>
+            {errors.length > 0 && (
+              <div
+                ref={errorBoxRef}
+                className="form-feedback form-error report-alert"
+                role="alert"
+                tabIndex={-1}
+              >
+                <CircleAlert aria-hidden="true" size={18} />
+                <div className="report-alert-content">
+                  {errors.length === 1 ? (
+                    errors[0]
+                  ) : (
+                    <ul className="form-error-list">
+                      {errors.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
             )}
 
             <div className="new-report-actions">
