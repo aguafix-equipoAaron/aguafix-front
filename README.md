@@ -17,7 +17,7 @@ Abre la dirección que imprime Vite. Para verificar el código y generar la comp
 
 Después de iniciar sesión, la pestaña **Usuarios** consulta `GET /api/users` y muestra el nombre y correo de cada usuario. El backend de la rama `main` incluye esta ruta y habilita CORS para el front.
 
-La configuración predeterminada usa `http://aguafix-equipoN.ddns.net/api`, el dominio provisional de la guía. Cuando el equipo confirme el hostname de No-IP, actualiza ese valor en `src/config.ts`.
+El front usa `http://aguafixed.ddns.net/api` de forma predeterminada. Con el servidor activo, abre `http://aguafixed.ddns.net/` para consultar el estado y la versión de la API.
 
 Para usar temporalmente otro entorno, crea un archivo `.env.local` con `VITE_API_URL` definida como la URL base de esa API con el sufijo `/api`. Reinicia Vite después de cambiar la variable. El archivo local está excluido de Git.
 
